@@ -83,8 +83,7 @@ export function Footer() {
         />
       </div>
       <div className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} OddGrid. Demonstration catalogue — product data is
-        illustrative.
+        © {new Date().getFullYear()} OddGrid. Store under development. Product availability and pricing are confirmed by quote.
       </div>
     </footer>
   );
