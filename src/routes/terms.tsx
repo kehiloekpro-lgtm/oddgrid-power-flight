@@ -48,7 +48,7 @@ function TermsPage() {
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
       <h1 className="text-4xl font-semibold">Terms & Conditions</h1>
       <p className="mt-4 text-sm text-muted-foreground">
-        This is demonstration copy for an illustrative catalogue.
+        These terms are a draft while the store is under development.
       </p>
       <div className="mt-10 space-y-8">
         {sections.map((s) => (
