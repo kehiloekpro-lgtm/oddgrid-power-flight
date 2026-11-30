@@ -151,7 +151,7 @@ function RootComponent() {
                 role="status"
                 className="border-b border-amber-500 bg-amber-950 px-4 py-3 text-center text-sm text-amber-100"
               >
-                ODDGRID DEVELOPMENT · Synthetic test inventory · No payments or real orders
+                Store under development · Checkout for buy orders runs in test mode (no real payments) · In the meantime, you can request a quote or message us on WhatsApp to order
               </p>
             )}
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
