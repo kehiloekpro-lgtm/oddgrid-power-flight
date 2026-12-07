@@ -378,6 +378,12 @@ async function changeItem(
 }
 
 /** Keep checkout credentials out of React state and URLs; reuse the existing tab session. */
+/** Credentials kept in this tab's session storage, without waiting for the cart to load.
+ * For the PayPal return page only: capture needs the guest token, not a loaded cart. */
+export function getStoredGuestCartCredentials(): GuestCart | null {
+  return readCart();
+}
+
 export function getGuestCartCredentialsForCheckout(): GuestCart | null {
   const credentials = readCart();
   if (

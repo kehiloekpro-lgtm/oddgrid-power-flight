@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { DEVELOPMENT_PURCHASING } from "@/lib/supabase-config";
+import { PRODUCTION_PURCHASING, PURCHASING_ENABLED } from "@/lib/supabase-config";
 import { useGuestCart } from "@/hooks/use-guest-cart";
 import { refreshGuestCart, removeGuestCartItem, updateGuestCartQuantity } from "@/lib/guest-cart";
 
@@ -159,7 +159,7 @@ function CartPage() {
             </p>
           )}
           <div className="mt-8 border-t border-border pt-6">
-            {!DEVELOPMENT_PURCHASING && (
+            {!PURCHASING_ENABLED && (
               <button
                 type="button"
                 disabled
@@ -168,18 +168,20 @@ function CartPage() {
                 Checkout unavailable
               </button>
             )}
-            {DEVELOPMENT_PURCHASING && (
+            {PURCHASING_ENABLED && (
               <Link
                 to="/checkout"
                 className="inline-block rounded-xl bg-primary px-6 py-3 text-primary-foreground"
               >
-                Review checkout preparation
+                {PRODUCTION_PURCHASING ? "Proceed to checkout" : "Review checkout preparation"}
               </Link>
             )}
             <p className="mt-3 text-sm text-muted-foreground">
-              {DEVELOPMENT_PURCHASING
-                ? "Development test only. Checkout preparation cannot place an order or initiate payment."
-                : "Checkout is not yet available. No orders or payments are being accepted."}
+              {PRODUCTION_PURCHASING
+                ? "Prices are in US dollars. You will enter delivery details next, then pay securely with PayPal."
+                : PURCHASING_ENABLED
+                  ? "Development test only. Checkout preparation cannot place an order or initiate payment."
+                  : "Checkout is not yet available. No orders or payments are being accepted."}
             </p>
           </div>
         </>

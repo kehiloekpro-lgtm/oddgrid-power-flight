@@ -2,7 +2,11 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useGuestCart } from "@/hooks/use-guest-cart";
 import { refreshGuestCart } from "@/lib/guest-cart";
-import { DEVELOPMENT_PURCHASING } from "@/lib/supabase-config";
+import {
+  DEVELOPMENT_PURCHASING,
+  PRODUCTION_PURCHASING,
+  PURCHASING_ENABLED,
+} from "@/lib/supabase-config";
 import { prepareGuestCheckout } from "@/lib/checkout-prepare";
 import { PaypalSandboxPanel } from "@/components/checkout/PaypalSandboxPanel";
 import {
@@ -15,10 +19,7 @@ import {
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
-    meta: [
-      { title: "Checkout preparation • OddGrid" },
-      { name: "robots", content: "noindex, nofollow" },
-    ],
+    meta: [{ title: "Checkout • OddGrid" }, { name: "robots", content: "noindex, nofollow" }],
   }),
   component: CheckoutPage,
 });
@@ -42,6 +43,10 @@ function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const [prepared, setPrepared] = useState<PreparedCheckout | null>(null);
   const inFlight = useRef(false);
+  const [cancelled, setCancelled] = useState(false);
+  useEffect(() => {
+    setCancelled(new URLSearchParams(window.location.search).get("cancelled") === "1");
+  }, []);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -98,17 +103,26 @@ function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
-      <h1 className="text-3xl font-semibold">Checkout preparation</h1>
+      <h1 className="text-3xl font-semibold">
+        {PRODUCTION_PURCHASING ? "Checkout" : "Checkout preparation"}
+      </h1>
       <Link to="/cart" className="mt-4 inline-block text-primary underline">
         Back to cart
       </Link>
-      <p role="status" className="glass my-6 rounded-2xl p-6">
-        {DEVELOPMENT_PURCHASING
-          ? "Development checkout test. Synthetic inventory only. Sandbox test payments only; no real money."
-          : "Checkout is not available yet. No orders or payments are being accepted."}
-      </p>
+      {cancelled && (
+        <p role="status" className="glass my-6 rounded-2xl p-6">
+          Payment was cancelled. Your cart is still here, and you can try again.
+        </p>
+      )}
+      {!PRODUCTION_PURCHASING && (
+        <p role="status" className="glass my-6 rounded-2xl p-6">
+          {DEVELOPMENT_PURCHASING
+            ? "Development checkout test. Synthetic inventory only. Sandbox test payments only; no real money."
+            : "Checkout is not available yet. No orders or payments are being accepted."}
+        </p>
+      )}
 
-      {DEVELOPMENT_PURCHASING && (
+      {PURCHASING_ENABLED && (
         <>
           {(status === "idle" || status === "loading") && (
             <p role="status">Loading your guest cart...</p>
@@ -168,7 +182,7 @@ function CheckoutPage() {
               <form onSubmit={submit} className="mt-8">
                 <fieldset
                   disabled={
-                    !(CHECKOUT_CONTRACT_REVIEWED || DEVELOPMENT_PURCHASING) || submitting || busy
+                    !(CHECKOUT_CONTRACT_REVIEWED || PURCHASING_ENABLED) || submitting || busy
                   }
                   className="grid gap-4 sm:grid-cols-2"
                 >
@@ -194,7 +208,11 @@ function CheckoutPage() {
                     type="submit"
                     className="rounded-xl bg-primary px-6 py-3 text-primary-foreground disabled:opacity-50"
                   >
-                    {submitting ? "Preparing..." : "Prepare checkout (no payment)"}
+                    {submitting
+                      ? "Preparing..."
+                      : PRODUCTION_PURCHASING
+                        ? "Continue to payment"
+                        : "Prepare checkout (no payment)"}
                   </button>
                 </fieldset>
               </form>
@@ -243,4 +261,4 @@ function CheckoutPage() {
       )}
     </div>
   );
-            }
+}

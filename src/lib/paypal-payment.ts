@@ -2,14 +2,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 /**
- * Development-only PayPal Sandbox bridge. These run on the app server, never in
- * the browser,
- * so the function's application key stays private and no browser Origin header is
- * sent.
+ * PayPal bridge. These run on the app server, never in the browser, so the payment function's
+ * application key stays private and no browser Origin header is sent. A build marked
+ * VITE_ODDGRID_STAGING talks to the Development sandbox function; a build marked
+ * VITE_ODDGRID_PURCHASING=production-live talks to the live function. Anything else is refused.
  * Customer-facing code only receives an allowlisted subset of each reply.
  */
 
-const FUNCTION_URL = "https://ogbnpvroaafgpnlxeftw.supabase.co/functions/v1/paypal-sandbox";
+const STAGING =
+  import.meta.env.DEV || import.meta.env.VITE_ODDGRID_STAGING === "development-sandbox";
+const LIVE = !STAGING && import.meta.env.VITE_ODDGRID_PURCHASING === "production-live";
+const FUNCTION_URL = LIVE
+  ? "https://izixhjstwfgywbgrnrey.supabase.co/functions/v1/paypal-live"
+  : "https://ogbnpvroaafgpnlxeftw.supabase.co/functions/v1/paypal-sandbox";
 
 const uuid = z
   .string()
@@ -35,8 +40,7 @@ export interface PaymentStatus {
 }
 
 async function callPaypalFunction(body: Record<string, string>): Promise<Record<string, unknown>> {
-    if (!(import.meta.env.DEV || import.meta.env.VITE_ODDGRID_STAGING === "development-sandbox"))
-    throw new Error("Sandbox payments are not available.");
+  if (!STAGING && !LIVE) throw new Error("Payments are not available.");
 
   const key = process.env.ODDGRID_PAYPAL_APPLICATION_KEY;
 

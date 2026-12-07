@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getGuestCartCredentialsForCheckout } from "@/lib/guest-cart";
+import { PRODUCTION_PURCHASING } from "@/lib/supabase-config";
 import {
   capturePaypalPayment,
   getPaypalPaymentStatus,
@@ -34,7 +35,10 @@ export function PaypalSandboxPanel({
   if (currency !== "USD")
     return (
       <p role="status" className="glass mt-6 rounded-2xl p-6">
-        PayPal Sandbox needs a USD cart. This cart is in {currency}.
+        {PRODUCTION_PURCHASING
+          ? "PayPal payments need a US dollar cart."
+          : "PayPal Sandbox needs a USD cart."}{" "}
+        This cart is in {currency}.
       </p>
     );
 
@@ -67,9 +71,15 @@ export function PaypalSandboxPanel({
         data: { checkout_id: checkoutId, guest_token, idempotency_key: key },
       });
       sessionStorage.setItem(paymentKey(checkoutId), started.payment_id);
+      sessionStorage.setItem(
+        "oddgrid-paypal-last",
+        JSON.stringify({ payment_id: started.payment_id, checkout_id: checkoutId }),
+      );
       setPaymentId(started.payment_id);
       setApprovalUrl(started.approval_url);
-      window.open(started.approval_url, "_blank", "noopener,noreferrer");
+      // Live: stay in this tab so the return page can still see this tab's session storage.
+      if (PRODUCTION_PURCHASING) window.location.assign(started.approval_url);
+      else window.open(started.approval_url, "_blank", "noopener,noreferrer");
     });
 
   const capture = () =>
@@ -92,9 +102,13 @@ export function PaypalSandboxPanel({
   const button = "rounded-xl bg-primary px-6 py-3 text-primary-foreground disabled:opacity-50";
   return (
     <div className="glass mt-6 rounded-2xl p-6" aria-live="polite">
-      <h2 className="text-xl font-semibold">Pay with PayPal (Sandbox)</h2>
+      <h2 className="text-xl font-semibold">
+        {PRODUCTION_PURCHASING ? "Pay with PayPal" : "Pay with PayPal (Sandbox)"}
+      </h2>
       <p className="mt-2 text-sm">
-        Test payments only. Use a PayPal sandbox buyer account. No real money moves.
+        {PRODUCTION_PURCHASING
+          ? "You will be taken to PayPal to pay securely, then brought back here. We never see your card or PayPal details."
+          : "Test payments only. Use a PayPal sandbox buyer account. No real money moves."}
       </p>
       {result ? (
         <p role="status" className="mt-4">
@@ -103,18 +117,26 @@ export function PaypalSandboxPanel({
       ) : (
         <div className="mt-4 flex flex-wrap gap-3">
           <button type="button" className={button} disabled={busy} onClick={() => void start()}>
-            {busy ? "Working…" : paymentId ? "Reopen PayPal approval" : "Pay with PayPal"}
+            {busy
+              ? "Working…"
+              : paymentId
+                ? PRODUCTION_PURCHASING
+                  ? "Continue to PayPal"
+                  : "Reopen PayPal approval"
+                : "Pay with PayPal"}
           </button>
           {paymentId && (
             <>
-              <button
-                type="button"
-                className={button}
-                disabled={busy}
-                onClick={() => void capture()}
-              >
-                I approved it. Complete payment
-              </button>
+              {!PRODUCTION_PURCHASING && (
+                <button
+                  type="button"
+                  className={button}
+                  disabled={busy}
+                  onClick={() => void capture()}
+                >
+                  I approved it. Complete payment
+                </button>
+              )}
               <button
                 type="button"
                 className="underline"
@@ -127,7 +149,7 @@ export function PaypalSandboxPanel({
           )}
         </div>
       )}
-      {approvalUrl && !result && (
+      {approvalUrl && !result && !PRODUCTION_PURCHASING && (
         <p className="mt-3 text-sm">
           PayPal opens in a new tab. After approving, you will land on a plain message page. Close
           it and return here.

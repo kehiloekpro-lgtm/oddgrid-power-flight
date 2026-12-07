@@ -26,6 +26,7 @@ import { Route as SolarHvacRouteImport } from './routes/solar-hvac'
 import { Route as SolarRefrigerationInterestRouteImport } from './routes/solar-refrigeration-interest'
 import { Route as SubZeroRouteImport } from './routes/sub-zero'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as CheckoutReturnRouteImport } from './routes/checkout_.return'
 import { Route as ProductsProductIdRouteImport } from './routes/products.$productId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -114,6 +115,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckoutReturnRoute = CheckoutReturnRouteImport.update({
+  id: '/checkout_/return',
+  path: '/checkout/return',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductsProductIdRoute = ProductsProductIdRouteImport.update({
   id: '/products/$productId',
   path: '/products/$productId',
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/solar-refrigeration-interest': typeof SolarRefrigerationInterestRoute
   '/sub-zero': typeof SubZeroRoute
   '/terms': typeof TermsRoute
+  '/checkout/return': typeof CheckoutReturnRoute
   '/products/$productId': typeof ProductsProductIdRoute
 }
 export interface FileRoutesByTo {
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/solar-refrigeration-interest': typeof SolarRefrigerationInterestRoute
   '/sub-zero': typeof SubZeroRoute
   '/terms': typeof TermsRoute
+  '/checkout/return': typeof CheckoutReturnRoute
   '/products/$productId': typeof ProductsProductIdRoute
 }
 export interface FileRoutesById {
@@ -179,6 +187,7 @@ export interface FileRoutesById {
   '/solar-refrigeration-interest': typeof SolarRefrigerationInterestRoute
   '/sub-zero': typeof SubZeroRoute
   '/terms': typeof TermsRoute
+  '/checkout_/return': typeof CheckoutReturnRoute
   '/products/$productId': typeof ProductsProductIdRoute
 }
 export interface FileRouteTypes {
@@ -201,6 +210,7 @@ export interface FileRouteTypes {
     | '/solar-refrigeration-interest'
     | '/sub-zero'
     | '/terms'
+    | '/checkout/return'
     | '/products/$productId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -221,6 +231,7 @@ export interface FileRouteTypes {
     | '/solar-refrigeration-interest'
     | '/sub-zero'
     | '/terms'
+    | '/checkout/return'
     | '/products/$productId'
   id:
     | '__root__'
@@ -241,6 +252,7 @@ export interface FileRouteTypes {
     | '/solar-refrigeration-interest'
     | '/sub-zero'
     | '/terms'
+    | '/checkout_/return'
     | '/products/$productId'
   fileRoutesById: FileRoutesById
 }
@@ -262,6 +274,7 @@ export interface RootRouteChildren {
   SolarRefrigerationInterestRoute: typeof SolarRefrigerationInterestRoute
   SubZeroRoute: typeof SubZeroRoute
   TermsRoute: typeof TermsRoute
+  CheckoutReturnRoute: typeof CheckoutReturnRoute
   ProductsProductIdRoute: typeof ProductsProductIdRoute
 }
 
@@ -386,6 +399,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout_/return': {
+      id: '/checkout_/return'
+      path: '/checkout/return'
+      fullPath: '/checkout/return'
+      preLoaderRoute: typeof CheckoutReturnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products/$productId': {
       id: '/products/$productId'
       path: '/products/$productId'
@@ -414,6 +434,7 @@ const rootRouteChildren: RootRouteChildren = {
   SolarRefrigerationInterestRoute: SolarRefrigerationInterestRoute,
   SubZeroRoute: SubZeroRoute,
   TermsRoute: TermsRoute,
+  CheckoutReturnRoute: CheckoutReturnRoute,
   ProductsProductIdRoute: ProductsProductIdRoute,
 }
 export const routeTree = rootRouteImport

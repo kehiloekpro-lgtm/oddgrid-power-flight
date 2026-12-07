@@ -7,7 +7,7 @@ import {
   type PreparedCheckout,
 } from "./checkout-contract";
 import { getGuestCartCredentialsForCheckout, getGuestCartSnapshot } from "./guest-cart";
-import { DEVELOPMENT_PURCHASING, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config";
+import { PURCHASING_ENABLED, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config";
 
 interface CheckoutClientOptions {
   development: boolean;
@@ -130,8 +130,8 @@ export function createCheckoutPreparationClient(options: CheckoutClientOptions) 
   };
 }
 export const prepareGuestCheckout = createCheckoutPreparationClient({
-  development: DEVELOPMENT_PURCHASING,
-  contractReviewed: CHECKOUT_CONTRACT_REVIEWED || DEVELOPMENT_PURCHASING,
+  development: PURCHASING_ENABLED,
+  contractReviewed: CHECKOUT_CONTRACT_REVIEWED || PURCHASING_ENABLED,
   endpoint: `${SUPABASE_URL}/functions/v1/checkout-prepare`,
   key: SUPABASE_PUBLISHABLE_KEY,
   credentials: getGuestCartCredentialsForCheckout,

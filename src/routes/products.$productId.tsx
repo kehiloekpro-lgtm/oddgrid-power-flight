@@ -1,8 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
 import { addProductToGuestCart } from "@/lib/guest-cart";
-import { DEMO_REFRIGERATOR } from "@/lib/supabase-config";
+import { DEMO_REFRIGERATOR, PRODUCTION_PURCHASING } from "@/lib/supabase-config";
 import { Package } from "lucide-react";
 import {
   isPurchasableSelection,
@@ -32,6 +32,7 @@ export const Route = createFileRoute("/products/$productId")({
 
 function ProductPage() {
   const { productId } = Route.useParams();
+  const navigate = useNavigate();
   const [addingToCart, setAddingToCart] = useState(false);
   const [cartMessage, setCartMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [index, setIndex] = useState(0);
@@ -145,6 +146,29 @@ function ProductPage() {
     !variantError &&
     (!variants.length || !!selectedVariant) &&
     isPurchasableSelection(publishedProduct, selectedVariant);
+  const addToCart = async (goToCheckout: boolean) => {
+    if (addingToCart) return;
+    setAddingToCart(true);
+    setCartMessage(null);
+    try {
+      await addProductToGuestCart(publishedProduct, selectedVariant);
+      if (goToCheckout) {
+        await navigate({ to: "/checkout" });
+        return;
+      }
+      setCartMessage({ ok: true, text: `${publishedProduct.name} added to your cart.` });
+    } catch (error) {
+      setCartMessage({
+        ok: false,
+        text:
+          error instanceof Error
+            ? error.message
+            : "Could not confirm the cart update. Please try again later.",
+      });
+    } finally {
+      setAddingToCart(false);
+    }
+  };
   const assignedCategory = categories.find((item) => item.id === publishedProduct.category_id);
   let parentCategory = assignedCategory;
   while (parentCategory?.parent_id) {
@@ -304,36 +328,32 @@ function ProductPage() {
           {selectionReady &&
           publishedProduct.id !== DEMO_REFRIGERATOR.id &&
           publishedProduct.slug !== DEMO_REFRIGERATOR.slug ? (
-            <button
-              type="button"
-              disabled={addingToCart}
-              aria-busy={addingToCart}
-              className="mt-6 rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:cursor-wait disabled:opacity-60"
-              onClick={async () => {
-                if (addingToCart) return;
-                setAddingToCart(true);
-                setCartMessage(null);
-                try {
-                  await addProductToGuestCart(publishedProduct, selectedVariant);
-                  setCartMessage({
-                    ok: true,
-                    text: `${publishedProduct.name} added to your cart.`,
-                  });
-                } catch (error) {
-                  setCartMessage({
-                    ok: false,
-                    text:
-                      error instanceof Error
-                        ? error.message
-                        : "Could not confirm the cart update. Please try again later.",
-                  });
-                } finally {
-                  setAddingToCart(false);
+            <div className="mt-6 flex flex-wrap gap-3">
+              {PRODUCTION_PURCHASING && (
+                <button
+                  type="button"
+                  disabled={addingToCart}
+                  aria-busy={addingToCart}
+                  className="rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:cursor-wait disabled:opacity-60"
+                  onClick={() => void addToCart(true)}
+                >
+                  {addingToCart ? "Adding…" : "Buy now"}
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={addingToCart}
+                aria-busy={addingToCart}
+                className={
+                  PRODUCTION_PURCHASING
+                    ? "rounded-xl border border-border px-6 py-3 font-semibold disabled:cursor-wait disabled:opacity-60"
+                    : "rounded-xl bg-primary px-6 py-3 font-semibold text-primary-foreground disabled:cursor-wait disabled:opacity-60"
                 }
-              }}
-            >
-              {addingToCart ? "Adding…" : "Add to Cart"}
-            </button>
+                onClick={() => void addToCart(false)}
+              >
+                {addingToCart ? "Adding…" : "Add to Cart"}
+              </button>
+            </div>
           ) : (
             <p className="mt-6 text-sm text-muted-foreground">
               {variants.length > 0 && !selectedVariant
