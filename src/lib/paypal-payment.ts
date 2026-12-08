@@ -70,12 +70,16 @@ async function callPaypalFunction(body: Record<string, string>): Promise<Record<
   return data as Record<string, unknown>;
 }
 
-const isSandboxApproval = (value: unknown): value is string => {
+const isPaypalApproval = (value: unknown): value is string => {
   if (typeof value !== "string") return false;
 
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && url.hostname.endsWith("sandbox.paypal.com");
+    if (url.protocol !== "https:") return false;
+    // Live builds accept only PayPal's real checkout host; sandbox hosts are refused there.
+    return LIVE
+      ? url.hostname === "www.paypal.com" || url.hostname === "paypal.com"
+      : url.hostname.endsWith("sandbox.paypal.com");
   } catch {
     return false;
   }
@@ -88,7 +92,7 @@ export const startPaypalPayment = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<StartedPayment> => {
     const reply = await callPaypalFunction({ action: "prepare", ...data });
 
-    if (typeof reply.payment_id !== "string" || !isSandboxApproval(reply.approval_url))
+    if (typeof reply.payment_id !== "string" || !isPaypalApproval(reply.approval_url))
       throw new Error("The payment service returned an unexpected reply.");
 
     return { payment_id: reply.payment_id, approval_url: reply.approval_url };
