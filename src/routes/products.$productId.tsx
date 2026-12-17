@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Download, FileText, MessageCircle, Plus, Check } from "lucide-react";
+import { Plus, Check, Mail } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -13,7 +13,6 @@ import {
   productImages,
   relatedProducts,
   stockLabel,
-  WHATSAPP_URL,
   type Product,
 } from "@/lib/products";
 import { useQuote } from "@/lib/quote-store";
@@ -194,8 +193,8 @@ function ProductPage() {
               <Plus className="size-4" /> Request quote
             </Button>
             <Button asChild size="lg" variant="outline">
-              <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">
-                <MessageCircle className="size-4" /> WhatsApp us
+              <a href={`mailto:sales@oddgrid.com?subject=${encodeURIComponent(`Enquiry about ${product.name}`)}`}>
+                <Mail className="size-4" /> Email about this product
               </a>
             </Button>
           </div>
@@ -230,27 +229,16 @@ function ProductPage() {
         <TabsContent value="description" className="glass mt-6 rounded-3xl p-6">
           <p className="text-muted-foreground">{product.description}</p>
           <p className="mt-4 text-muted-foreground">
-            Every unit we list is supported by OddGrid technical staff, ships with the full
-            manufacturer warranty and can be bundled into a larger system on request.
+            Warranty coverage and fulfilment arrangements vary by product. Contact OddGrid for
+            the applicable supplier information before placing an order.
           </p>
         </TabsContent>
         <TabsContent value="downloads" className="glass mt-6 rounded-3xl p-6">
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {["Datasheet (PDF)", "User manual (PDF)", "Quick start guide", "Warranty terms"].map(
-              (d) => (
-                <li key={d}>
-                  <a
-                    href={WHATSAPP_URL}
-                    className="flex items-center gap-3 rounded-2xl border border-border px-4 py-3 text-sm transition-colors hover:border-primary/50"
-                  >
-                    <FileText className="size-4 text-primary" />
-                    <span className="flex-1">{d}</span>
-                    <Download className="size-4 text-muted-foreground" />
-                  </a>
-                </li>
-              ),
-            )}
-          </ul>
+          <p className="text-sm text-muted-foreground">
+            Product documents are provided where available. Contact
+            <a href="mailto:info@oddgrid.com" className="ml-1 text-primary">info@oddgrid.com</a>
+            and include the product name to request a datasheet or manual.
+          </p>
         </TabsContent>
       </Tabs>
 

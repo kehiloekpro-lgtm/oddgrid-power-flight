@@ -81,4 +81,3 @@ export const backupPowerCategories = ["Portable Power Stations"];
 
 export const hybridInverterCategories = ["Hybrid Inverters"];
 
-export const WHATSAPP_URL = "https://wa.me/10000000000";
