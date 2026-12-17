@@ -132,7 +132,7 @@ function QuotePage() {
             </div>
           )}
           <div className="grid gap-3">
-            <Button type="submit" size="lg" className="w-fit" disabled={submitting}>
+            <Button type="submit" size="lg" className="w-fit" disabled={submitting || submissionState === "success"}>
               {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
               {submitting ? "Submitting quote…" : "Submit Quote"}
             </Button>
